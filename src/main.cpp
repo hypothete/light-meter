@@ -1,6 +1,7 @@
 #include <Arduino.h>
 #include "SSD1306Wire.h"
 #include <Sparkfun_APDS9301_Library.h>
+#include <SPIFFS.h>
 
 SSD1306Wire display(0x3c, 5, 4);
 APDS9301 apds;
@@ -9,9 +10,10 @@ APDS9301 apds;
 #define PIN_LEFT 14
 #define PIN_RIGHT 12
 #define ISO_CONSTANT 100
-#define CAL_CONSTANT 2.5
+#define CAL_CONSTANT 250
 #define DATA_IDLE 1000
-#define MAX_IDLE 5000
+
+const String isoIndexPath = "/iso.txt";
 
 long idleTimer = 0;
 long dataTimer = 0;
@@ -79,6 +81,38 @@ void setupLuxSensor()
     while (1)
       ;
   }
+}
+
+void setupSPIFFS()
+{
+  if (!SPIFFS.begin(true))
+  {
+    display.println("SPIFFS failed");
+    while (1)
+      ;
+  }
+}
+
+int readISO()
+{
+  // default to 100
+  if (!SPIFFS.exists(isoIndexPath))
+    return 0;
+
+  File file = SPIFFS.open(isoIndexPath, "r");
+  if (!file)
+    return 0;
+
+  int val = file.parseInt();
+  file.close();
+  return val;
+}
+
+void writeISO(int index)
+{
+  File file = SPIFFS.open(isoIndexPath, "w");
+  file.println(index);
+  file.close();
 }
 
 void updateEV()
@@ -170,6 +204,7 @@ void setPinLeft()
   case DisplayIso:
   {
     isoIndex = (isoIndex + isoLength - 1) % isoLength;
+    writeISO(isoIndex);
     return;
   }
   case DisplayPriority:
@@ -197,6 +232,7 @@ void setPinRight()
   case DisplayIso:
   {
     isoIndex = (isoIndex + 1) % isoLength;
+    writeISO(isoIndex);
     return;
   }
   case DisplayPriority:
@@ -321,6 +357,8 @@ void setup()
   setupButtons();
   setupDisplay();
   setupLuxSensor();
+  setupSPIFFS();
+  isoIndex = readISO();
   drawDisplayState();
 }
 
