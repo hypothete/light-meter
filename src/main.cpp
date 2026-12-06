@@ -97,7 +97,7 @@ int readISO()
 {
   // default to 100
   if (!SPIFFS.exists(isoIndexPath))
-    return 0;
+    return 2;
 
   File file = SPIFFS.open(isoIndexPath, "r");
   if (!file)
