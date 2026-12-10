@@ -1,5 +1,7 @@
 # Simple light meter
 
+![Photo of the light meter prototyped on a breadboard](meter-medium.jpeg)
+
 Sick in bed with nothing to do, I built a basic light meter out of an old ESP32 and a lux sensor I happened to have on hand. It works pretty well!
 
 ## Parts
